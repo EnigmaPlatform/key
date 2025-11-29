@@ -1,0 +1,9 @@
+# Dependencies for Numba_Linux.py
+numba
+numpy
+secp256k1
+
+# Dependencies for Numba_windows.py
+coincurve
+colorama
+pywin32  # Optional, for Windows-specific optimizations
