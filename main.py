@@ -49,6 +49,7 @@ def main():
   python main.py --version linux    # Запуск Linux-версии
   python main.py --gui               # Запуск с графическим интерфейсом
   python main.py --puzzle 64        # Запуск для конкретного номера пазла
+  python main.py --address-search   # Запуск поиска по конкретному адресу
         """
     )
     
@@ -74,6 +75,19 @@ def main():
     )
     
     parser.add_argument(
+        '--address-search',
+        action='store_true',
+        help='Запуск поиска приватного ключа для конкретного Bitcoin адреса'
+    )
+    
+    parser.add_argument(
+        '--target-address',
+        type=str,
+        default='1PWo3JeB9jrGwfHDNpdGK54CRas7fsVzXU',
+        help='Целевой Bitcoin адрес для поиска (по умолчанию: 1PWo3JeB9jrGwfHDNpdGK54CRas7fsVzXU)'
+    )
+    
+    parser.add_argument(
         '--info',
         action='store_true',
         help='Показать информацию о Bitcoin Puzzle и выйти'
@@ -89,6 +103,28 @@ def main():
     show_welcome()
     
     system = platform.system().lower()
+    
+    # Handle address search specifically
+    if args.address_search:
+        print(f"🔍 Запуск поиска приватного ключа для адреса: {args.target_address}")
+        try:
+            import enhanced_bitcoin_search
+            # Override the target address
+            enhanced_bitcoin_search.TARGET_ADDRESS = args.target_address
+            
+            # Run the search with default parameters (can be customized further)
+            found, key = enhanced_bitcoin_search.search_for_address(
+                target_address=args.target_address,
+                start_range=0x1,
+                end_range=0x10000,  # Small test range by default
+                num_threads=2,
+                batch_size=10000,
+                test_mode=True  # Use test mode by default for safety
+            )
+        except ImportError:
+            print("❌ Модуль поиска по адресу не найден")
+            sys.exit(1)
+        return
     
     # Определить, какую версию запускать
     target_version = args.version
